@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="ShiftSync project journey, progress and decisions">
+  <title>ShiftSync — Project Command Centre</title>
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-deep: #1D4ED8;
+      --primary-soft: #DBEAFE;
+      --ink: #1E293B;
+      --ink-strong: #0F172A;
+      --body: #334155;
+      --muted: #64748B;
+      --muted-soft: #94A3B8;
+      --canvas: #FFFFFF;
+      --canvas-warm: #FAFAF7;
+      --surface: #F8FAFC;
+      --surface-raised: #FFFFFF;
+      --hairline: #E2E8F0;
+      --hairline-soft: #EEF2F7;
+      --dark-panel: #0F172A;
+      --on-dark: #FFFFFF;
+      --on-dark-muted: #CBD5E1;
+      --pastel-peach: #FFE8D4;
+      --pastel-rose: #FDE0EC;
+      --pastel-mint: #D9F3E1;
+      --pastel-lavender: #E6E0F5;
+      --pastel-sky: #DCECFA;
+      --pastel-yellow: #FEF7D6;
+      --pastel-cream: #F8F5E8;
+      --frosted-mint: #A7E5D3;
+      --frosted-peach: #F4C5A8;
+      --frosted-lavender: #C8B8E0;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #EF4444;
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+
+      --space-xxs: 4px;
+      --space-xs: 8px;
+      --space-sm: 12px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-xxl: 48px;
+      --space-section: 96px;
+      --space-stage: 128px;
+      --report-section-top: 82px;
+      --report-section-top-mobile: 62px;
+      --report-footer-gap: 112px;
+
+      --shadow-soft: 0 18px 48px rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 12px 34px rgba(15, 23, 42, 0.045);
+      --nav-height: 74px;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-height) + 28px);
+      background: var(--canvas);
+    }
+    body {
+      margin: 0;
+      color: var(--body);
+      background:
+        radial-gradient(circle at 6% 2%, rgba(167, 229, 211, 0.25), transparent 27rem),
+        radial-gradient(circle at 94% 5%, rgba(200, 184, 224, 0.19), transparent 31rem),
+        var(--canvas);
+      font-family: "Geist", Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.28);
+      outline-offset: 3px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    a { color: var(--primary-deep); text-underline-offset: 3px; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      left: 18px;
+      z-index: 100;
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-strong);
+      color: var(--on-dark);
+      transition: top 160ms ease;
+    }
+    .skip-link:focus { top: 12px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: var(--nav-height);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+      min-height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink-strong);
+      text-decoration: none;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-md);
+      background: var(--dark-panel);
+      color: var(--on-dark);
+    }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .nav { display: flex; align-items: center; gap: 4px; }
+    .nav a {
+      padding: 8px 11px;
+      border-radius: var(--radius-pill);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .nav a:hover { color: var(--ink-strong); background: var(--surface); }
+
+    main section.wrap { padding-top: 46px; padding-bottom: 56px; }
+    main section.wrap + section.wrap { padding-top: var(--report-section-top); }
+    .hero { padding-top: 76px !important; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(270px, 0.72fr);
+      gap: 42px;
+      align-items: end;
+      margin-top: 24px;
+    }
+    .kicker, .reference-chip, .status-pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      border-radius: var(--radius-pill);
+      font-weight: 720;
+    }
+    .kicker {
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--pastel-sky);
+      color: #1E4F7A;
+      font-size: 12px;
+      line-height: 1;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 780px;
+      margin-bottom: 22px;
+      color: var(--ink-strong);
+      font-size: clamp(48px, 7vw, 84px);
+      font-weight: 690;
+      line-height: 0.98;
+      letter-spacing: -0.052em;
+    }
+    .dot { color: var(--primary); }
+    .hero-copy {
+      max-width: 700px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2.2vw, 25px);
+      line-height: 1.42;
+      letter-spacing: -0.018em;
+    }
+    .freshness-card {
+      padding: 26px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow-soft);
+    }
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 780;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .freshness-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink-strong);
+      font-size: 26px;
+      line-height: 1.14;
+      letter-spacing: -0.035em;
+    }
+    .freshness-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .stale-banner {
+      display: none;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 28px;
+      padding: 16px 18px;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-lg);
+      background: #FFFBEB;
+      color: #78350F;
+    }
+    .stale-banner.visible { display: grid; }
+    .stale-banner strong { color: #713F12; }
+
+    .waiting-strip {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-top: 34px;
+      padding: 20px 22px;
+      border-radius: var(--radius-xl);
+      background: var(--dark-panel);
+      color: var(--on-dark-muted);
+      box-shadow: var(--shadow-soft);
+    }
+    .waiting-number {
+      min-width: 64px;
+      color: var(--on-dark);
+      font-size: 46px;
+      font-weight: 730;
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+    .waiting-copy strong { display: block; color: var(--on-dark); font-size: 18px; }
+    .waiting-copy span { font-size: 14px; }
+    .waiting-age {
+      padding: 9px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-pill);
+      color: var(--on-dark);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 30px;
+    }
+    .section-head h2 {
+      max-width: 720px;
+      margin: 10px 0 0;
+      color: var(--ink-strong);
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 670;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+    .section-head > p { max-width: 480px; margin: 0; color: var(--muted); }
+
+    .journey-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .journey-track::before {
+      content: "";
+      position: absolute;
+      top: 31px;
+      left: 11%;
+      right: 11%;
+      height: 2px;
+      background: var(--hairline);
+      z-index: 0;
+    }
+    .journey-card {
+      position: relative;
+      z-index: 1;
+      padding: 22px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-card);
+    }
+    .journey-card.current { border-color: #93C5FD; background: #F8FBFF; }
+    .stage-number {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      margin: 0 0 22px 2px;
+      border: 6px solid var(--canvas);
+      border-radius: 50%;
+      background: var(--muted-soft);
+      box-shadow: 0 0 0 2px var(--hairline);
+      color: transparent;
+    }
+    .journey-card.current .stage-number { background: var(--primary); box-shadow: 0 0 0 2px #93C5FD; }
+    .journey-card h3 { margin-bottom: 9px; color: var(--ink-strong); font-size: 21px; line-height: 1.25; }
+    .journey-card > p { min-height: 118px; margin-bottom: 18px; color: var(--muted); font-size: 14px; }
+    .gate {
+      padding-top: 15px;
+      border-top: 1px solid var(--hairline-soft);
+      color: var(--body);
+      font-size: 13px;
+    }
+    .gate strong { display: block; margin-bottom: 3px; color: var(--ink-strong); }
+
+    .progress-panel {
+      padding: 28px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-card);
+    }
+    .progress-top { display: flex; justify-content: space-between; gap: 20px; align-items: end; }
+    .progress-top strong { color: var(--ink-strong); font-size: 30px; letter-spacing: -0.035em; }
+    .progress-top span { color: var(--muted); font-size: 14px; }
+    .progress-rail {
+      height: 12px;
+      overflow: hidden;
+      margin: 18px 0 30px;
+      border-radius: var(--radius-pill);
+      background: var(--hairline-soft);
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--primary);
+      transform-origin: left;
+      animation: reveal-progress 700ms ease-out both;
+    }
+    @keyframes reveal-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .progress-columns { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 30px; }
+    .progress-columns h3 { margin-bottom: 14px; color: var(--ink-strong); font-size: 17px; }
+    .wins-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .wins-list li {
+      position: relative;
+      padding: 13px 14px 13px 43px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      font-size: 14px;
+    }
+    .wins-list li::before {
+      content: "✓";
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pastel-mint);
+      color: #166534;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .queue-list { display: flex; flex-wrap: wrap; gap: 9px; }
+    .queue-item {
+      display: inline-flex;
+      padding: 10px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--pastel-peach);
+      color: #9A3412;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .decision-card {
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-card);
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .decision-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+    .decision-card.sent { border-color: #86EFAC; }
+    .decision-body { padding: 24px; }
+    .decision-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .reference-chip {
+      padding: 6px 9px;
+      background: var(--pastel-lavender);
+      color: #5B3E96;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .status-pill { padding: 6px 10px; background: var(--pastel-yellow); color: #854D0E; font-size: 11px; }
+    .decision-card.sent .status-pill { background: var(--pastel-mint); color: #166534; }
+    .decision-card h3 { margin-bottom: 13px; color: var(--ink-strong); font-size: 22px; line-height: 1.24; letter-spacing: -0.025em; }
+    .decision-context { margin-bottom: 17px; color: var(--muted); font-size: 14px; }
+    .impact-strip {
+      margin-bottom: 19px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--pastel-sky);
+      color: #1E4F7A;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .impact-strip strong { display: block; margin-bottom: 3px; color: #163F63; }
+    .option-list { display: grid; gap: 9px; }
+    .option-button, .note-button {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 15px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font-weight: 700;
+      transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+    }
+    .option-button:hover { transform: translateY(-1px); border-color: #BFDBFE; background: #EFF6FF; color: var(--primary-deep); }
+    .sent-panel {
+      display: none;
+      padding: 20px 24px;
+      border-top: 1px solid #BBF7D0;
+      background: #F0FDF4;
+      color: #166534;
+    }
+    .decision-card.sent .option-list, .decision-card.sent .impact-strip { display: none; }
+    .decision-card.sent .sent-panel { display: block; }
+    .sent-panel strong { display: block; margin-bottom: 5px; color: #14532D; }
+    .chosen-option { margin: 0 0 8px; font-size: 14px; }
+    .clear-choice {
+      min-height: 36px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #166534;
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .quiet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .quiet-card {
+      padding: 20px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .quiet-card h3 { margin-bottom: 7px; color: #475569; font-size: 17px; line-height: 1.3; }
+    .quiet-card p { margin: 0; font-size: 13px; }
+    .unlock {
+      display: inline-flex;
+      margin-top: 13px;
+      padding: 6px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--hairline);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .notes-panel {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 34px;
+      padding: 34px;
+      border-radius: var(--radius-xl);
+      background: var(--canvas-warm);
+      box-shadow: var(--shadow-soft);
+    }
+    .notes-panel::before, .notes-panel::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      pointer-events: none;
+    }
+    .notes-panel::before { width: 180px; height: 180px; top: -90px; left: -55px; background: rgba(167, 229, 211, 0.5); }
+    .notes-panel::after { width: 190px; height: 190px; right: -70px; bottom: -110px; background: rgba(200, 184, 224, 0.45); }
+    .notes-copy, .notes-form { position: relative; z-index: 1; }
+    .notes-copy h2 { margin: 11px 0 12px; color: var(--ink-strong); font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.04em; }
+    .notes-copy p { margin: 0; color: var(--muted); }
+    .notes-form { display: grid; gap: 11px; }
+    .notes-form label { color: var(--ink-strong); font-size: 14px; font-weight: 700; }
+    .notes-form textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      padding: 15px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .note-button {
+      width: fit-content;
+      min-width: 160px;
+      border-color: var(--ink-strong);
+      background: var(--ink-strong);
+      color: var(--on-dark);
+      text-align: center;
+    }
+    .note-button:hover { transform: translateY(-1px); background: #172033; }
+    .note-status { min-height: 21px; margin: 0; color: var(--muted); font-size: 13px; }
+    .note-status.error { color: #B91C1C; }
+    .note-status.success { color: #166534; }
+
+    footer.wrap {
+      margin-top: var(--report-footer-gap);
+      padding-top: 46px;
+      padding-bottom: 54px;
+      border-top: 1px solid var(--hairline);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer strong { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .hero-grid, .progress-columns, .notes-panel { grid-template-columns: 1fr; }
+      .freshness-card { max-width: 520px; }
+      .journey-card > p { min-height: 0; }
+    }
+    @media (max-width: 700px) {
+      :root { --nav-height: 68px; }
+      .wrap { width: min(100% - 28px, 1080px); }
+      .brand span:last-child { display: none; }
+      main section.wrap { padding-bottom: 42px; }
+      main section.wrap + section.wrap { padding-top: var(--report-section-top-mobile); }
+      .hero { padding-top: 54px !important; }
+      h1 { font-size: clamp(44px, 15vw, 62px); }
+      .waiting-strip { grid-template-columns: auto 1fr; }
+      .waiting-age { grid-column: 1 / -1; width: fit-content; }
+      .section-head { align-items: start; flex-direction: column; }
+      .journey-track { grid-template-columns: 1fr; }
+      .journey-track::before { top: 28px; bottom: 28px; left: 31px; right: auto; width: 2px; height: auto; }
+      .stage-number { margin-bottom: 18px; }
+      .progress-panel, .notes-panel { padding: 23px; }
+      .progress-top { align-items: start; flex-direction: column; gap: 3px; }
+      .decision-body { padding: 21px; }
+      .option-button { min-height: 52px; }
+    }
+    @media (max-width: 360px) {
+      .wrap { width: min(100% - 24px, 1080px); }
+      .brand-mark { width: 36px; height: 36px; }
+      .waiting-strip { padding: 18px; }
+      .decision-card h3 { font-size: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    @media print {
+      body { background: white; }
+      .topbar, .stale-banner, .option-list, .clear-choice, .notes-form { display: none !important; }
+      .wrap { width: 100%; }
+      main section.wrap, main section.wrap + section.wrap { padding: 24px 0; }
+      .hero-grid, .progress-columns, .notes-panel { grid-template-columns: 1fr; }
+      .journey-track, .decision-grid, .quiet-grid { display: block; }
+      .journey-card, .decision-card, .quiet-card { break-inside: avoid; margin-bottom: 14px; box-shadow: none; }
+      footer.wrap { margin-top: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the main page</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#overview" aria-label="ShiftSync Project Command Centre home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 13h4l2-6 4 12 3-6h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>ShiftSync Command Centre</span>
+      </a>
+      <nav class="nav" aria-label="Page sections">
+        <a href="#journey">Journey</a>
+        <a href="#progress">Progress</a>
+        <a href="#decisions">Decisions</a>
+        <a href="#notes">Notes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" id="overview">
+      <span class="kicker">Project snapshot</span>
+      <div class="hero-grid">
+        <div>
+          <h1 id="pageTitle"></h1>
+          <p class="hero-copy" id="pageSubtitle"></p>
+        </div>
+        <aside class="freshness-card" aria-label="When this page was refreshed">
+          <div class="eyebrow">Latest picture</div>
+          <strong id="snapshotDisplay"></strong>
+          <p id="freshnessText"></p>
+        </aside>
+      </div>
+      <div class="stale-banner" id="staleBanner" role="status">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div><strong>This snapshot is getting stale.</strong> Ask Claude to refresh it before relying on the details.</div>
+      </div>
+      <div class="waiting-strip" id="waitingStrip" aria-live="polite">
+        <div class="waiting-number" id="waitingCount">5</div>
+        <div class="waiting-copy"><strong id="waitingHeading">choices waiting for you</strong><span id="waitingDetail"></span></div>
+        <div class="waiting-age" id="waitingAge"></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="journey">
+      <div class="section-head">
+        <div><span class="kicker" style="background:var(--pastel-mint);color:#166534">The journey</span><h2>Start private. Learn safely. Grow carefully.</h2></div>
+        <p>Each stage earns the next one. There are no shortcuts when other people's health data is involved.</p>
+      </div>
+      <div class="journey-track" id="journeyTrack"></div>
+    </section>
+
+    <section class="wrap" id="progress">
+      <div class="section-head">
+        <div><span class="kicker" style="background:var(--pastel-peach);color:#9A3412">Build progress</span><h2>The foundations are in. The useful daily screens come next.</h2></div>
+      </div>
+      <div class="progress-panel">
+        <div class="progress-top"><strong id="progressValue"></strong><span id="progressLabel"></span></div>
+        <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-columns">
+          <div><h3>Recent wins</h3><ul class="wins-list" id="winsList"></ul></div>
+          <div><h3>Next in line</h3><div class="queue-list" id="queueList"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="decisions">
+      <div class="section-head">
+        <div><span class="kicker" style="background:var(--pastel-lavender);color:#5B3E96">Your choices</span><h2>Five decisions keep the project moving.</h2></div>
+        <p>Choose an option and a note will open ready for you to send. This page remembers what you chose.</p>
+      </div>
+      <div class="decision-grid" id="decisionGrid"></div>
+    </section>
+
+    <section class="wrap" id="settled">
+      <div class="section-head">
+        <div><span class="kicker" style="background:var(--pastel-mint);color:#166534">Already settled</span><h2>These decisions are safely locked in.</h2></div>
+        <p>Shown here so you can see that the important foundations have not been forgotten.</p>
+      </div>
+      <div class="quiet-grid" id="lockedGrid"></div>
+    </section>
+
+    <section class="wrap" id="later">
+      <div class="section-head">
+        <div><span class="kicker" style="background:var(--pastel-yellow);color:#854D0E">Not ready yet</span><h2>Two questions need evidence first.</h2></div>
+        <p>Waiting here is deliberate. The right answer will be clearer later.</p>
+      </div>
+      <div class="quiet-grid" id="laterGrid"></div>
+    </section>
+
+    <section class="wrap" id="notes">
+      <div class="notes-panel">
+        <div class="notes-copy">
+          <span class="kicker" style="background:var(--pastel-rose);color:#9D174D">Notes to Claude</span>
+          <h2>Leave a thought while it is fresh.</h2>
+          <p id="notesExplainer"></p>
+        </div>
+        <div class="notes-form">
+          <label for="noteText">What would you like Claude to know?</label>
+          <textarea id="noteText" placeholder="For example: Why does the fatigue score dip so sharply after the second night?"></textarea>
+          <button class="note-button" id="sendNote" type="button" aria-label="Send this note to Claude">Send to Claude</button>
+          <p class="note-status" id="noteStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap"><strong id="footerLead"></strong> <span id="footerText"></span></footer>
+
+  <script>
+    const DASHBOARD_DATA = {
+      snapshotDate: "2026-07-16",
+      version: "1.0",
+      header: {
+        title: "ShiftSync — Project Command Centre",
+        subtitle: "Your fatigue-and-recovery app for shift workers",
+        freshness: "Data as of 16 July 2026 — refreshed by Claude each working session"
+      },
+      journey: [
+        {
+          id: 1,
+          title: "On your phone (now)",
+          description: "The app runs with your real rota, your real fatigue curve, on your own iPhone. Free, private, just you.",
+          gate: "Works flawlessly across a real run of night shifts, and you actually use it for 2 weeks."
+        },
+        {
+          id: 2,
+          title: "Small trial with colleagues",
+          description: "5–10 fellow trainees use it. Needs proper sign-in, a real database, a consent pack, and an always-on server first — no shortcuts with other people's health data.",
+          gate: "Security and privacy checklist all green."
+        },
+        {
+          id: 3,
+          title: "App Store",
+          description: "Public release as a wellness app. The regulatory homework and Apple's review process live here.",
+          gate: "Ready for public release after the trial has taught us what matters."
+        }
+      ],
+      currentStage: 1,
+      progress: {
+        done: 10,
+        total: 17,
+        label: "Phase 1 work complete as of 16 July",
+        wins: [
+          "The score no longer gets confused by leave days",
+          "Your rota can't be wiped by a glitchy feed",
+          "Every change is now auto-checked before it lands",
+          "The app can now talk to a real server, remember you, and stay locked to your private network",
+          "The server remembers everything across restarts, with a written recipe for running it"
+        ],
+        next: ["Check-in screen", "Notifications", "Dashboard tiles inside the app"]
+      },
+      decisions: [
+        {
+          id: "D-APPLE",
+          openedOn: "2026-07-13",
+          question: "Pay Apple's £79/$99 yearly developer fee now, or wait?",
+          context: "Free installs from the Mac stop working every 7 days. Reinstalling takes about 2 minutes. Paying removes that chore and is required anyway before the colleague trial.",
+          impact: "Now means no weekly reinstall chore, but the yearly fee starts today. Waiting is the plan's default, with payment during trial preparation.",
+          options: ["Pay now", "Wait until trial prep (plan's default)", "Ask me again after 2 weeks of real use"]
+        },
+        {
+          id: "D-FEEDS",
+          openedOn: "2026-07-13",
+          question: "Ask two colleagues for copies of their rota links now?",
+          context: "The app is only tested against your rota's shape. Other people's rotas may format things differently. Getting two examples early is the cheapest insurance, and it has the longest lead time of anything on the board.",
+          impact: "Now protects the trial from day-one breakage. Later risks surprises during the trial.",
+          options: ["Done — I've asked them", "I'll ask this week", "Park until trial prep"]
+        },
+        {
+          id: "D-HEALTHKIT",
+          openedOn: "2026-07-13",
+          question: "The Apple Health step needs a 10-minute check at your Mac.",
+          context: "Reading your sleep from Apple Watch may or may not work with a free Apple account. Nobody can tell without trying it once in Apple's app-building tool. The answer decides whether sleep-reading is built this phase or after the paid account.",
+          impact: "A quick check tells us whether Apple Watch sleep can join this phase. Schedule-based estimates still work either way.",
+          options: ["Let's check it together next session", "Park sleep-reading for now (schedule-based estimates still work)"]
+        },
+        {
+          id: "D-INSTALL",
+          openedOn: "2026-07-13",
+          question: "Get the app onto your iPhone.",
+          context: "Everything is ready. The install itself needs you and your phone at the Mac for about 20 minutes.",
+          impact: "Once installed, the real two-week test can begin.",
+          options: ["Next session — let's do it", "This weekend", "I'll tell you when"]
+        },
+        {
+          id: "D-SERVER",
+          openedOn: "2026-07-16",
+          question: "When the app works end-to-end, I rent the small always-on server (about £4 a month) without asking again — OK?",
+          context: "This is a Claude question, not from the plan. Your MacBook sleeps when closed, which makes it useless during your night shifts. The plan already says rent one; this just gives permission for the moment it is needed.",
+          impact: "Yes keeps the handover moving. No means Claude will pause and ask you before renting it.",
+          options: ["Yes, go ahead when ready", "No — ask me at the time"]
+        }
+      ],
+      locked: [
+        { id: "A-6", title: "Where the app's engine lives", detail: "Your Mac while building, then a small rented server. Decided 13 July." },
+        { id: "A-8", title: "Proper push notifications", detail: "These are required before any colleague trial. Decided 13 July." },
+        { id: "A-9", title: "The in-app timeline", detail: "It gets built properly before the trial measures it. Decided 13 July." },
+        { id: "A-10", title: "Data storage and crash reports", detail: "The plan has settled both choices. Nothing for you to do." }
+      ],
+      later: [
+        { title: "Extend the routine beyond night shifts?", unlock: "Unlocks after 2 weeks of your own real use. The answer should come from your usage evidence, not a hunch." },
+        { title: "The regulatory question: is this a medical device?", unlock: "Homework starts during trial preparation. The answer shapes the App Store version." }
+      ],
+      notes: {
+        explainer: "Anything you jot here reaches me at the start of my next session — ideas, worries, ‘why does X do Y?’, anything."
+      },
+      github: {
+        base: "https://github.com/Mduffield101/ShiftSync/issues/new",
+        decisionLabel: "matt-decision",
+        noteLabel: "note-for-claude"
+      },
+      footer: {
+        lead: "What happens next:",
+        text: "Buttons open GitHub with the note pre-written — just press the green button there. Signed-in on this device is all you need."
+      }
+    };
+
+    (function () {
+      "use strict";
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function parseLocalDate(value) {
+        var parts = value.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function daysSince(value) {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.max(0, Math.floor((today.getTime() - parseLocalDate(value).getTime()) / 86400000));
+      }
+
+      function decisionStorageKey(id) {
+        return "shiftsync-dashboard-decision-" + id;
+      }
+
+      function loadDecision(id) {
+        try {
+          var stored = localStorage.getItem(decisionStorageKey(id));
+          if (!stored) return null;
+          var parsed = JSON.parse(stored);
+          return parsed && parsed.decisionId === id ? parsed : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function saveDecision(receipt) {
+        try {
+          localStorage.setItem(decisionStorageKey(receipt.decisionId), JSON.stringify(receipt));
+        } catch (error) {
+          return false;
+        }
+        return true;
+      }
+
+      function clearDecision(id) {
+        try { localStorage.removeItem(decisionStorageKey(id)); } catch (error) { /* The page still works without saved choices. */ }
+      }
+
+      function buildGithubUrl(label, title, body) {
+        return DASHBOARD_DATA.github.base +
+          "?labels=" + encodeURIComponent(label) +
+          "&title=" + encodeURIComponent(title) +
+          "&body=" + encodeURIComponent(body);
+      }
+
+      function openReceipt(url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      function renderHeader() {
+        document.getElementById("pageTitle").innerHTML = escapeHtml(DASHBOARD_DATA.header.title) + '<span class="dot">.</span>';
+        document.getElementById("pageSubtitle").textContent = DASHBOARD_DATA.header.subtitle;
+        document.getElementById("snapshotDisplay").textContent = "16 July 2026";
+        document.getElementById("freshnessText").textContent = DASHBOARD_DATA.header.freshness;
+        document.getElementById("staleBanner").classList.toggle("visible", daysSince(DASHBOARD_DATA.snapshotDate) > 7);
+      }
+
+      function renderJourney() {
+        document.getElementById("journeyTrack").innerHTML = DASHBOARD_DATA.journey.map(function (stage) {
+          var current = stage.id === DASHBOARD_DATA.currentStage;
+          return '<article class="journey-card' + (current ? ' current' : '') + '">' +
+            '<div class="stage-number" aria-hidden="true"></div>' +
+            '<span class="status-pill">' + (current ? "Now" : "Later") + '</span>' +
+            '<h3>' + escapeHtml(stage.title) + '</h3>' +
+            '<p>' + escapeHtml(stage.description) + '</p>' +
+            '<div class="gate"><strong>' + (stage.id === 3 ? "Ready when" : "Gate to the next stage") + '</strong>' + escapeHtml(stage.gate) + '</div>' +
+          '</article>';
+        }).join("");
+      }
+
+      function renderProgress() {
+        var progress = DASHBOARD_DATA.progress;
+        var percent = Math.round(progress.done / progress.total * 100);
+        document.getElementById("progressValue").textContent = progress.done + " of " + progress.total + " work items done";
+        document.getElementById("progressLabel").textContent = progress.label;
+        document.getElementById("progressFill").style.width = percent + "%";
+        document.getElementById("progressFill").parentElement.setAttribute("aria-label", percent + "% complete");
+        document.getElementById("progressFill").parentElement.setAttribute("role", "img");
+        document.getElementById("winsList").innerHTML = progress.wins.map(function (win) { return "<li>" + escapeHtml(win) + "</li>"; }).join("");
+        document.getElementById("queueList").innerHTML = progress.next.map(function (item) { return '<span class="queue-item">' + escapeHtml(item) + '</span>'; }).join("");
+      }
+
+      function renderDecisionCard(decision) {
+        var saved = loadDecision(decision.id);
+        var options = decision.options.map(function (option) {
+          return '<button class="option-button" type="button" data-decision="' + escapeHtml(decision.id) + '" data-option="' + escapeHtml(option) + '" aria-label="Choose ' + escapeHtml(option) + ' for ' + escapeHtml(decision.id) + '">' + escapeHtml(option) + '</button>';
+        }).join("");
+        return '<article class="decision-card' + (saved ? ' sent' : '') + '" id="card-' + escapeHtml(decision.id) + '">' +
+          '<div class="decision-body">' +
+            '<div class="decision-top"><span class="reference-chip">' + escapeHtml(decision.id) + '</span><span class="status-pill">' + (saved ? "Sent" : "Your choice") + '</span></div>' +
+            '<h3>' + escapeHtml(decision.question) + '</h3>' +
+            '<p class="decision-context">' + escapeHtml(decision.context) + '</p>' +
+            '<div class="impact-strip"><strong>What changes</strong>' + escapeHtml(decision.impact) + '</div>' +
+            '<div class="option-list">' + options + '</div>' +
+          '</div>' +
+          '<div class="sent-panel">' +
+            '<strong>Sent — Claude will confirm next session</strong>' +
+            '<p class="chosen-option">You chose: <span>' + escapeHtml(saved ? saved.option : "") + '</span></p>' +
+            '<button class="clear-choice" type="button" data-clear="' + escapeHtml(decision.id) + '" aria-label="Clear the saved choice for ' + escapeHtml(decision.id) + '">Clear this choice</button>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderDecisions() {
+        document.getElementById("decisionGrid").innerHTML = DASHBOARD_DATA.decisions.map(renderDecisionCard).join("");
+        document.querySelectorAll("[data-decision]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var id = button.getAttribute("data-decision");
+            var option = button.getAttribute("data-option");
+            var decision = DASHBOARD_DATA.decisions.find(function (entry) { return entry.id === id; });
+            var clickedAt = new Date().toISOString();
+            var receipt = { decisionId: id, option: option, clickedAt: clickedAt };
+            var body = "Decision: " + id + " — " + decision.question +
+              "\nChosen: " + option +
+              "\nClicked: " + clickedAt +
+              "\nSource: dashboard v" + DASHBOARD_DATA.version;
+            var url = buildGithubUrl(DASHBOARD_DATA.github.decisionLabel, "Decision " + id + ": " + option, body);
+            saveDecision(receipt);
+            openReceipt(url);
+            renderDecisions();
+            renderWaitingSummary();
+          });
+        });
+        document.querySelectorAll("[data-clear]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            clearDecision(button.getAttribute("data-clear"));
+            renderDecisions();
+            renderWaitingSummary();
+          });
+        });
+      }
+
+      function renderWaitingSummary() {
+        var waiting = DASHBOARD_DATA.decisions.filter(function (decision) { return !loadDecision(decision.id); });
+        var count = waiting.length;
+        document.getElementById("waitingCount").textContent = String(count);
+        document.getElementById("waitingHeading").textContent = count === 0 ? "nothing waiting for you" : count + (count === 1 ? " choice waiting for you" : " choices waiting for you");
+        document.getElementById("waitingDetail").textContent = count === 0 ? "You have sent every open decision." : "Each one takes a single click.";
+        if (count === 0) {
+          document.getElementById("waitingAge").textContent = "All sent";
+        } else {
+          var oldest = waiting.reduce(function (earliest, decision) { return decision.openedOn < earliest ? decision.openedOn : earliest; }, waiting[0].openedOn);
+          var age = daysSince(oldest);
+          document.getElementById("waitingAge").textContent = "Oldest: " + age + (age === 1 ? " day" : " days");
+        }
+      }
+
+      function renderQuietSections() {
+        document.getElementById("lockedGrid").innerHTML = DASHBOARD_DATA.locked.map(function (entry) {
+          return '<article class="quiet-card"><span class="reference-chip">' + escapeHtml(entry.id) + '</span><h3>' + escapeHtml(entry.title) + '</h3><p>' + escapeHtml(entry.detail) + '</p></article>';
+        }).join("");
+        document.getElementById("laterGrid").innerHTML = DASHBOARD_DATA.later.map(function (entry) {
+          return '<article class="quiet-card"><h3>' + escapeHtml(entry.title) + '</h3><p>' + escapeHtml(entry.unlock) + '</p><span class="unlock">Locked for now</span></article>';
+        }).join("");
+      }
+
+      function setupNotes() {
+        document.getElementById("notesExplainer").textContent = DASHBOARD_DATA.notes.explainer;
+        var box = document.getElementById("noteText");
+        var status = document.getElementById("noteStatus");
+        document.getElementById("sendNote").addEventListener("click", function () {
+          var note = box.value.trim();
+          status.className = "note-status";
+          if (!note) {
+            status.textContent = "Write a note first, then try again.";
+            status.classList.add("error");
+            box.focus();
+            return;
+          }
+          var titleText = note.replace(/\s+/g, " ").slice(0, 60);
+          var clickedAt = new Date().toISOString();
+          var body = note + "\n\nSent: " + clickedAt + "\nSource: dashboard v" + DASHBOARD_DATA.version;
+          var url = buildGithubUrl(DASHBOARD_DATA.github.noteLabel, "Note: " + titleText, body);
+          openReceipt(url);
+          status.textContent = "Your note is open and ready to send.";
+          status.classList.add("success");
+        });
+      }
+
+      function renderFooter() {
+        document.getElementById("footerLead").textContent = DASHBOARD_DATA.footer.lead;
+        document.getElementById("footerText").textContent = DASHBOARD_DATA.footer.text;
+      }
+
+      function revealHashTarget() {
+        if (!location.hash) return;
+        window.setTimeout(function () {
+          var target = document.querySelector(location.hash);
+          if (target) target.scrollIntoView({ block: "start" });
+        }, 80);
+      }
+
+      renderHeader();
+      renderJourney();
+      renderProgress();
+      renderDecisions();
+      renderWaitingSummary();
+      renderQuietSections();
+      setupNotes();
+      renderFooter();
+      revealHashTarget();
+    }());
+  </script>
+</body>
+</html>
